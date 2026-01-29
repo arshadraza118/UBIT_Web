@@ -1,0 +1,158 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 47% 4%;
+    --foreground: 213 31% 91%;
+
+    --card: 222 47% 6%;
+    --card-foreground: 213 31% 91%;
+
+    --popover: 222 47% 4%;
+    --popover-foreground: 213 31% 91%;
+
+    --primary: 199 89% 48%;
+    --primary-foreground: 222 47% 4%;
+
+    --secondary: 222 47% 12%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 223 47% 11%;
+    --muted-foreground: 215.4 16.3% 56.9%;
+
+    --accent: 216 34% 17%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 216 34% 17%;
+    --input: 216 34% 17%;
+    --ring: 199 89% 48%;
+    
+    --sidebar-background: 222 47% 2%;
+    --sidebar-foreground: 213 31% 91%;
+    --sidebar-primary: 199 89% 48%;
+    --sidebar-primary-foreground: 222 47% 4%;
+    --sidebar-accent: 216 34% 17%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 216 34% 12%;
+    --sidebar-ring: 199 89% 48%;
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-image: 
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54.62 0H60v5.38L54.62 0zM4.62 0H0v5.38L4.62 0zM0 54.62V60h5.38L0 54.62zM60 54.62V60h-5.38L60 54.62zM30 0l3 3-3 3-3-3 3-3zM0 30l3 3-3 3-3-3 3-3zM60 30l3 3-3 3-3-3 3-3zM30 60l3 3-3 3-3-3 3-3z' fill='%230ea5e9' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .tech-card {
+    @apply relative overflow-hidden border border-primary/20 bg-card/50 backdrop-blur-md shadow-[0_0_15px_rgba(14,165,233,0.05)];
+  }
+  
+  .tech-card::before {
+    content: '';
+    @apply absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent;
+  }
+
+  .glow-text {
+    @apply drop-shadow-[0_0_8px_rgba(14,165,233,0.5)];
+  }
+
+  .shadow-glow {
+    box-shadow: 0 0 20px rgba(14, 165, 233, 0.2);
+  }
+}
+
+/* Custom animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-background/60 backdrop-blur-lg border border-white/10 shadow-xl;
+  }
+  
+  .glass-card {
+    @apply bg-card/40 backdrop-blur-md border border-white/5 hover:bg-card/60 transition-all duration-500 shadow-lg hover:shadow-primary/5;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out forwards;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* Loaders */
+.loader {
+  @apply inline-block relative w-10 h-10;
+}
+.loader div {
+  @apply box-border block absolute w-8 h-8 m-1 border-4 border-transparent border-t-primary rounded-full animate-spin;
+}
+
+/* Department theme specific styles */
+.academic-card {
+  @apply rounded-md border border-border bg-card p-6 shadow-sm;
+}
+
+.column-style {
+  @apply border-l-4 border-primary-500 pl-4;
+}
+
+.department-header {
+  @apply bg-gradient-to-r from-primary-600 to-primary-500 text-primary-foreground;
+}
+
+/* Attendance calendar custom styling */
+.attendance-present {
+  @apply bg-green-100 text-green-800 hover:bg-green-200;
+}
+
+.attendance-late {
+  @apply bg-yellow-100 text-yellow-800 hover:bg-yellow-200;
+}
+
+.attendance-absent {
+  @apply bg-red-100 text-red-800 hover:bg-red-200;
+}
+
+/* Progress bar custom variants */
+.progress-green .indicator {
+  @apply bg-green-600;
+}
+
+.progress-yellow .indicator {
+  @apply bg-yellow-600;
+}
+
+.progress-red .indicator {
+  @apply bg-red-600;
+}
+

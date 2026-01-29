@@ -1,0 +1,90 @@
+
+/* Department Theme (Based on building image) */
+.theme-department {
+  --primary: 31 55% 61%;
+  --primary-foreground: 0 0% 100%;
+  
+  /* Other theme-specific variables */
+  --sidebar-background: 31 55% 20%;
+  --sidebar-foreground: 0 0% 95%;
+  --sidebar-primary: 31 55% 75%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 31 35% 50%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 31 30% 30%;
+  --sidebar-ring: 31 60% 80%;
+  
+  /* Department building-specific colors */
+  --background: 40 38% 97%;
+  --foreground: 30 10% 15%;
+  --card: 40 30% 98%;
+  --card-foreground: 30 10% 15%;
+  --secondary: 30 15% 92%;
+  --secondary-foreground: 30 10% 25%;
+  --accent: 30 25% 85%;
+  --accent-foreground: 30 10% 25%;
+  --border: 30 15% 85%;
+}
+
+/* Classic Theme (Black and White) */
+.theme-classic {
+  --primary: 210 100% 35%;
+  --primary-foreground: 0 0% 100%;
+  
+  /* Other theme-specific variables */
+  --sidebar-background: 210 70% 25%;
+  --sidebar-foreground: 0 0% 95%;
+  --sidebar-primary: 210 70% 50%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 210 50% 40%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 210 40% 30%;
+  --sidebar-ring: 210 80% 60%;
+  
+  /* Classic black and white */
+  --background: 0 0% 100%;
+  --foreground: 0 0% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 10%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 10%;
+  --accent: 0 0% 94%;
+  --accent-foreground: 0 0% 10%;
+  --border: 0 0% 90%;
+}
+
+/* Modern Theme */
+.theme-modern {
+  --primary: 265 83% 65%;
+  --primary-foreground: 0 0% 100%;
+  
+  /* Other theme-specific variables */
+  --sidebar-background: 265 30% 25%;
+  --sidebar-foreground: 0 0% 95%;
+  --sidebar-primary: 265 70% 60%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 265 50% 50%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 265 40% 35%;
+  --sidebar-ring: 265 80% 70%;
+  
+  /* Modern theme specific colors */
+  --background: 260 20% 98%;
+  --foreground: 265 30% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 265 30% 15%;
+  --secondary: 265 10% 94%;
+  --secondary-foreground: 265 30% 25%;
+  --accent: 265 15% 90%;
+  --accent-foreground: 265 30% 25%;
+  --border: 265 10% 85%;
+}
+
+/* Custom animations for theme transition */
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.card, .sidebar {
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
