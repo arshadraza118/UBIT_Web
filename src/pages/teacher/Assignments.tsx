@@ -72,9 +72,11 @@ const TeacherAssignments = () => {
       ]);
       setAssignments(assignmentsRes.data);
       setCourses(coursesRes.data);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching data:", error);
-      toast.error("Failed to load assignments or courses");
+      if (error.response?.status !== 403) {
+        toast.error("Failed to load assignments or courses");
+      }
     } finally {
       setLoading(false);
     }

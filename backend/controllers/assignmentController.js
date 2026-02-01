@@ -11,17 +11,25 @@ const User = require('../models/User');
 const getAssignments = async (req, res) => {
   try {
     let query = {};
+    const userRole = req.user.role.toLowerCase();
     
     // If user is a student, only show assignments for courses they are enrolled in
-    if (req.user.role === 'student') {
-      const Course = require('../models/Course');
+    if (userRole === 'student') {
       const courses = await Course.find({ students: req.user._id }).select('_id');
       const courseIds = courses.map(c => c._id);
       query = { courseId: { $in: courseIds } };
+    } else if (userRole === 'teacher') {
+      // If user is a teacher, ONLY show assignments for courses THEY teach
+      const myCourses = await Course.find({ teacher: req.user._id }).select('_id');
+      const myCourseIds = myCourses.map(c => c._id);
+      query = { courseId: { $in: myCourseIds } };
+    } else if (userRole !== 'admin') {
+      // For any other non-admin role, show nothing by default for security
+      query = { _id: null };
     }
     
     const assignments = await Assignment.find(query)
-      .populate('courseId', 'title students')
+      .populate('courseId', 'title students teacher')
       .populate('submissions');
     
     // For students, add submission status
@@ -63,6 +71,17 @@ const getAssignmentById = async (req, res) => {
 // Get all submissions for a specific assignment
 const getAssignmentSubmissions = async (req, res) => {
   try {
+    const assignment = await Assignment.findById(req.params.id);
+    if (!assignment) {
+      return res.status(404).json({ message: 'Assignment not found' });
+    }
+
+    // Check if user is the teacher of the course
+    const course = await Course.findById(assignment.courseId);
+    if (req.user.role !== 'admin' && course.teacher.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to view submissions for this course' });
+    }
+
     const submissions = await Submission.find({ assignmentId: req.params.id })
       .populate('studentId', 'name email');
     res.json(submissions);
@@ -129,7 +148,15 @@ const gradeSubmission = async (req, res) => {
       return res.status(404).json({ message: 'Submission not found' });
     }
 
-    submission.grade = grade || submission.grade;
+    const assignment = await Assignment.findById(submission.assignmentId);
+    const course = await Course.findById(assignment.courseId);
+
+    // Check if user is the teacher of the course
+    if (req.user.role !== 'admin' && course.teacher.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to grade submissions for this course' });
+    }
+
+    submission.grade = grade !== undefined ? grade : submission.grade;
     submission.feedback = feedback || submission.feedback;
     submission.status = status || submission.status;
 
@@ -145,6 +172,16 @@ const gradeSubmission = async (req, res) => {
 const createAssignment = async (req, res) => {
   try {
     const { title, description, courseId, dueDate, maxScore, type, status } = req.body;
+
+    const course = await Course.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: 'Course not found' });
+    }
+
+    // Check if user is the teacher of the course
+    if (req.user.role !== 'admin' && course.teacher.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to create assignments for this course' });
+    }
 
     const assignment = await Assignment.create({
       title,
@@ -173,19 +210,25 @@ const updateAssignment = async (req, res) => {
     const { title, description, dueDate, maxScore, type, status } = req.body;
     const assignment = await Assignment.findById(req.params.id);
 
-    if (assignment) {
-      assignment.title = title || assignment.title;
-      assignment.description = description || assignment.description;
-      assignment.dueDate = dueDate || assignment.dueDate;
-      assignment.maxScore = maxScore || assignment.maxScore;
-      assignment.type = type || assignment.type;
-      assignment.status = status || assignment.status;
-
-      const updatedAssignment = await assignment.save();
-      res.json(updatedAssignment);
-    } else {
-      res.status(404).json({ message: 'Assignment not found' });
+    if (!assignment) {
+      return res.status(404).json({ message: 'Assignment not found' });
     }
+
+    const course = await Course.findById(assignment.courseId);
+    // Check if user is the teacher of the course
+    if (req.user.role !== 'admin' && course.teacher.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to update assignments for this course' });
+    }
+
+    assignment.title = title || assignment.title;
+    assignment.description = description || assignment.description;
+    assignment.dueDate = dueDate || assignment.dueDate;
+    assignment.maxScore = maxScore || assignment.maxScore;
+    assignment.type = type || assignment.type;
+    assignment.status = status || assignment.status;
+
+    const updatedAssignment = await assignment.save();
+    res.json(updatedAssignment);
   } catch (error) {
     res.status(500).json({ message: `Server error: ${error.message}` });
   }
@@ -197,6 +240,12 @@ const deleteAssignment = async (req, res) => {
     const assignment = await Assignment.findById(req.params.id);
 
     if (assignment) {
+      const course = await Course.findById(assignment.courseId);
+      // Check if user is the teacher of the course
+      if (req.user.role !== 'admin' && course.teacher.toString() !== req.user._id.toString()) {
+        return res.status(403).json({ message: 'Not authorized to delete assignments for this course' });
+      }
+
       // Remove assignment from course
       await Course.findByIdAndUpdate(assignment.courseId, {
         $pull: { assignments: assignment._id }

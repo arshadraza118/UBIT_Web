@@ -118,24 +118,35 @@ const updateSettings = async (req, res) => {
   try {
     const updates = req.body;
     const operations = [];
+
     for (const key in updates) {
       if (updates.hasOwnProperty(key)) {
+        // Upsert logic: Update if exists, Create if doesn't
         operations.push({
           updateOne: {
-            filter: { key: key, editable: true },
-            update: { $set: { value: updates[key] } },
+            filter: { key: key },
+            update: { 
+              $set: { 
+                value: updates[key],
+                editable: true // Ensure user-added settings stay editable
+              } 
+            },
+            upsert: true
           },
         });
       }
     }
+    
     if (operations.length > 0) {
       await Setting.bulkWrite(operations);
     }
+    
     const updatedSettings = await Setting.find({});
     const updatedSettingsObject = updatedSettings.reduce((acc, setting) => {
       acc[setting.key] = setting.value;
       return acc;
     }, {});
+    
     res.json(updatedSettingsObject);
   } catch (error) {
     res.status(500).json({ message: `Server error: ${error.message}` });

@@ -23,13 +23,27 @@ const generateToken = (id) => {
 const login = async (req, res) => {
   // We get the email and password from the request body.
   const { email, password } = req.body;
+  
+  if (!email || !password) {
+    return res.status(400).json({ message: 'Please provide email and password' });
+  }
+
+  console.log(`Login attempt for email: [${email}]`);
 
   try {
     // We find the user in the database by their email (case-insensitive).
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
+
+    if (!user) {
+      console.log(`User not found for email: ${email}`);
+      return res.status(401).json({ message: 'Invalid email or password' });
+    }
 
     // If the user exists AND the entered password matches the stored hashed password...
-    if (user && (await user.matchPassword(password))) {
+    const isMatch = await user.matchPassword(password);
+    console.log(`Password match for ${email}: ${isMatch}`);
+
+    if (isMatch) {
       // We send back the user's information along with a freshly generated JWT token.
       res.json({
         _id: user._id,
@@ -44,6 +58,7 @@ const login = async (req, res) => {
       res.status(401).json({ message: 'Invalid email or password' });
     }
   } catch (error) {
+    console.error('Login error:', error);
     res.status(500).json({ message: 'Server error' });
   }
 };
@@ -89,6 +104,11 @@ const logout = (req, res) => {
  */
 const forgotPassword = async (req, res) => {
   const { email } = req.body;
+  
+  if (!email) {
+    return res.status(400).json({ message: 'Please provide email' });
+  }
+
   const user = await User.findOne({ email: email.toLowerCase() });
   if (!user) {
     return res.status(404).json({ message: 'User not found' });
@@ -103,25 +123,75 @@ const forgotPassword = async (req, res) => {
  * @access  Public
  */
 const resetPassword = async (req, res) => {
-  const { email, newPassword, resetToken } = req.body;
+  try {
+    const { email, newPassword, resetToken } = req.body;
 
-  const user = await User.findOne({ email: email.toLowerCase() });
-  if (!user) {
-    return res.status(404).json({ message: 'User not found' });
+    if (!email || !newPassword) {
+      return res.status(400).json({ message: 'Please provide email and new password' });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.json({ message: 'Password has been reset successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
+};
 
-  user.password = newPassword;
-  await user.save();
+/**
+ * @desc    Change password
+ * @route   PUT /api/auth/change-password
+ * @access  Private
+ */
+const changePassword = async (req, res) => {
+  try {
+    const { oldPassword, newPassword } = req.body;
+    
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({ message: 'Please provide old and new password' });
+    }
 
-  res.json({ message: 'Password has been reset successfully' });
+    const user = await User.findById(req.user._id);
+
+    if (user && (await user.matchPassword(oldPassword))) {
+      user.password = newPassword;
+      await user.save();
+      res.json({ message: 'Password updated successfully' });
+    } else {
+      res.status(401).json({ message: 'Invalid current password' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
 
-// --- 3. EXPORT CONTROLLER FUNCTIONS ---
-module.exports = {
-  login,
-  logout,
-  forgotPassword,
-  resetPassword,
-  getUser,
-};
+  
+
+  
+
+  // --- 3. EXPORT CONTROLLER FUNCTIONS ---
+
+  module.exports = {
+
+    login,
+
+    logout,
+
+    forgotPassword,
+
+    resetPassword,
+
+    getUser,
+
+    changePassword,
+
+  };
+
+  

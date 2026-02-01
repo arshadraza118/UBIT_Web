@@ -105,6 +105,16 @@ const postGrade = async (req, res) => {
   try {
     const { studentId, courseId, grade, credits, semester } = req.body;
 
+    const course = await Course.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: 'Course not found' });
+    }
+
+    // Authorization check: Only assigned teacher or admin
+    if (req.user.role.toLowerCase() !== 'admin' && course.teacher.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to post grades for this course' });
+    }
+
     let result = await Result.findOne({ studentId });
 
     if (!result) {
@@ -126,7 +136,6 @@ const postGrade = async (req, res) => {
     await result.save();
 
     // Create Notification for student
-    const course = await Course.findById(courseId);
     await Notification.create({
       user: studentId,
       title: 'New Grade Posted',

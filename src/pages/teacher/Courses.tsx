@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { BookOpen, FileText, Plus, Users, Loader2 } from "lucide-react";
 import api from "@/lib/api";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 import EnrollStudentsDialog from "@/components/admin/EnrollStudentsDialog";
 import CreateCourseDialog from "@/components/admin/CreateCourseDialog";
 import { useRole } from "@/contexts/RoleContext";
@@ -34,6 +35,7 @@ interface Course {
 const TeacherCourses = () => {
   const { role } = useRole();
   const { userId } = useAuth();
+  const navigate = useNavigate();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const courseTabs = ["Current", "Past", "All"];
@@ -173,7 +175,14 @@ const TeacherCourses = () => {
                               onEnrollmentUpdated={fetchCourses}
                             />
                           ) : <div />}
-                          <Button variant="secondary" size="sm">Manage</Button>
+                          <Button 
+                            variant="secondary" 
+                            size="sm" 
+                            className="uppercase text-[9px] font-black tracking-widest"
+                            onClick={() => navigate(`/courses/${course._id}`)}
+                          >
+                            Manage Node
+                          </Button>
                         </CardFooter>
                       </Card>
                     ))

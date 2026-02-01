@@ -5,21 +5,33 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const bodyParser = require('body-parser');
+const path = require('path');
 
 // Load environment variables from .env
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 // Connect to the database
 const connectDB = require('./config/db');
 
 // --- 2. INITIALIZE THE APP ---
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 // --- 3. APPLY MIDDLEWARE ---
-app.use(cors());
+app.use(cors()); // Allow all origins for local development to prevent CORS errors
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+
+// Simple request logger
+app.use((req, res, next) => {
+  console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
+  if (req.method === 'POST') {
+    console.log('Body:', JSON.stringify(req.body, null, 2));
+  }
+  next();
+});
 
 // --- 4. IMPORT ROUTES ---
 const authRoutes = require('./routes/auth');
@@ -42,6 +54,10 @@ const notificationRoutes = require('./routes/notifications');
 const projectRoutes = require('./routes/projects');
 
 // --- 5. USE ROUTES ---
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', time: new Date().toISOString(), port: PORT });
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/courses', courseRoutes);
@@ -62,8 +78,15 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/projects', projectRoutes);
 
 // --- 6. START THE SERVER ---
+console.log('Attempting to connect to Database...');
 connectDB();
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+app.listen(PORT, '127.0.0.1', () => {
+  console.log(`>>> BACKEND SERVER LOG <<<`);
+  console.log(`Status: Running`);
+  console.log(`Port: ${PORT}`);
+  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`Database URI: ${process.env.MONGO_URI ? 'Defined' : 'MISSING'}`);
+  console.log(`URL: http://127.0.0.1:${PORT}`);
+  console.log(`--------------------------`);
 });

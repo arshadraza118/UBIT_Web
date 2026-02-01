@@ -23,6 +23,20 @@ const CourseSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Please add a course description']
   },
+  program: {
+    type: String,
+    enum: ['Software Engineering', 'Computer Science', 'Artificial Intelligence'],
+    required: true
+  },
+  shift: {
+    type: String,
+    enum: ['Morning', 'Evening'],
+    required: true
+  },
+  section: {
+    type: String,
+    required: true // e.g. 'A', 'B', 'C'
+  },
   // 'teacher' field:
   // - type: mongoose.Schema.Types.ObjectId establishes a reference to another document.
   // - ref: 'User' specifies that this ID refers to a document in the 'User' collection.

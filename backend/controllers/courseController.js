@@ -17,34 +17,60 @@ const getCourses = async (req, res) => {
   try {
     let query = {};
     const { includeProgress } = req.query;
+    const userRole = req.user.role.toLowerCase();
     
-    if (req.user.role === 'teacher') {
+    if (userRole === 'teacher') {
       query = { teacher: req.user._id };
-    } else if (req.user.role === 'student') {
+    } else if (userRole === 'student') {
       query = { students: req.user._id };
     }
 
     let courses = await Course.find(query).populate('teacher', 'name email');
     
-    if (includeProgress === 'true' && req.user.role === 'student') {
-      const studentId = req.user._id;
+    if (includeProgress === 'true') {
       const coursesWithProgress = await Promise.all(courses.map(async (course) => {
         const totalAssignments = course.assignments.length;
         if (totalAssignments === 0) {
           return { ...course.toObject(), progress: 0, completed: 0, total: 0 };
         }
         
-        const completedAssignments = await Submission.countDocuments({
-          studentId: studentId,
-          assignmentId: { $in: course.assignments },
-        });
-        
-        return {
-          ...course.toObject(),
-          progress: Math.round((completedAssignments / totalAssignments) * 100),
-          completed: completedAssignments,
-          total: totalAssignments
-        };
+        if (req.user.role.toLowerCase() === 'student') {
+          // Student progress: their own submissions
+          const completedAssignments = await Submission.countDocuments({
+            studentId: req.user._id,
+            assignmentId: { $in: course.assignments },
+          });
+          
+          return {
+            ...course.toObject(),
+            progress: Math.round((completedAssignments / totalAssignments) * 100),
+            completed: completedAssignments,
+            total: totalAssignments
+          };
+        } else if (req.user.role.toLowerCase() === 'teacher') {
+          // Teacher progress: average completion across all students
+          const studentCount = course.students.length;
+          if (studentCount === 0) {
+            return { ...course.toObject(), progress: 0, completed: 0, total: totalAssignments };
+          }
+
+          // Count all submissions for all students in this course's assignments
+          const totalSubmissions = await Submission.countDocuments({
+            studentId: { $in: course.students },
+            assignmentId: { $in: course.assignments }
+          });
+
+          const possibleSubmissions = studentCount * totalAssignments;
+          const classProgress = Math.round((totalSubmissions / possibleSubmissions) * 100);
+
+          return {
+            ...course.toObject(),
+            progress: classProgress,
+            completed: totalSubmissions,
+            total: possibleSubmissions
+          };
+        }
+        return course.toObject();
       }));
       return res.json(coursesWithProgress);
     }
@@ -92,11 +118,19 @@ const getCourseById = async (req, res) => {
       .populate('students', 'name email avatar')
       .populate('assignments', 'title description dueDate status');
 
-    if (course) {
-      res.json(course);
-    } else {
-      res.status(404).json({ message: 'Course not found' });
+    if (!course) {
+      return res.status(404).json({ message: 'Course not found' });
     }
+
+    // Authorization check
+    const isTeacher = course.teacher._id.toString() === req.user._id.toString();
+    const isEnrolled = course.students.some(s => s._id.toString() === req.user._id.toString());
+    
+    if (req.user.role !== 'admin' && !isTeacher && !isEnrolled) {
+      return res.status(403).json({ message: 'Not authorized to view this course' });
+    }
+
+    res.json(course);
   } catch (error) {
     res.status(500).json({ message: `Server error: ${error.message}` });
   }
@@ -142,13 +176,21 @@ const getCourseAnnouncements = async (req, res) => {
  */
 const getCourseAssignments = async (req, res) => {
   try {
-    const assignments = await Assignment.find({ courseId: req.params.id });
-
-    if (assignments) {
-      res.json(assignments);
-    } else {
-      res.status(404).json({ message: 'Assignments not found for this course' });
+    const course = await Course.findById(req.params.id);
+    if (!course) {
+      return res.status(404).json({ message: 'Course not found' });
     }
+
+    // Authorization check
+    const isTeacher = course.teacher.toString() === req.user._id.toString();
+    const isEnrolled = course.students.some(id => id.toString() === req.user._id.toString());
+    
+    if (req.user.role !== 'admin' && !isTeacher && !isEnrolled) {
+      return res.status(403).json({ message: 'Not authorized to view assignments for this course' });
+    }
+
+    const assignments = await Assignment.find({ courseId: req.params.id });
+    res.json(assignments);
   } catch (error) {
     res.status(500).json({ message: `Server error: ${error.message}` });
   }
@@ -198,12 +240,15 @@ const getCourseProgress = async (req, res) => {
  */
 const createCourse = async (req, res) => {
   try {
-    const { title, description, teacher } = req.body;
+    const { title, description, teacher, program, shift, section } = req.body;
 
     const course = await Course.create({
       title,
       description,
       teacher,
+      program,
+      shift,
+      section,
       students: [],
       assignments: []
     });
@@ -222,14 +267,22 @@ const createCourse = async (req, res) => {
  */
 const updateCourse = async (req, res) => {
   try {
-    const { title, description, teacher, students } = req.body;
+    const { title, description, teacher, students, program, shift, section } = req.body;
     const course = await Course.findById(req.params.id);
 
     if (course) {
+      // Check if user is the teacher of the course
+      if (req.user.role !== 'admin' && course.teacher.toString() !== req.user._id.toString()) {
+        return res.status(403).json({ message: 'Not authorized to update this course' });
+      }
+
       course.title = title || course.title;
       course.description = description || course.description;
       course.teacher = teacher || course.teacher;
       course.students = students || course.students;
+      course.program = program || course.program;
+      course.shift = shift || course.shift;
+      course.section = section || course.section;
 
       const updatedCourse = await course.save();
       const populatedCourse = await Course.findById(updatedCourse._id)

@@ -100,7 +100,7 @@ const getNavLinkClass = ({ isActive }: { isActive: boolean }) => {
     { to: "/career", label: "Career", icon: <Briefcase className={iconClassName} /> },
     { to: "/launchpad", label: "Launchpad", icon: <Rocket className={iconClassName} /> },
     { to: "/ai-assistant", label: "AI Assistant", icon: <Brain className={iconClassName} /> },
-    { to: "/admin/settings", label: "Admin Settings", icon: <Settings className={iconClassName} /> },
+    { to: "/admin/settings", label: "Global Config", icon: <Settings className={iconClassName} /> },
   ];
 
   // Show navigation based on role

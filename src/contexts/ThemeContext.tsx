@@ -1,11 +1,16 @@
-
 import React, { createContext, useContext, useState, useEffect } from "react";
 
-type Theme = "department" | "classic" | "modern";
+export type ThemeFlavor = "department" | "classic" | "modern";
+export type ThemeMode = "light" | "dark";
 
 interface ThemeContextType {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
+  flavor: ThemeFlavor;
+  mode: ThemeMode;
+  setFlavor: (flavor: ThemeFlavor) => void;
+  toggleMode: () => void;
+  // Compatibility with previous implementation
+  theme: ThemeMode; 
+  toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -19,29 +24,49 @@ export const useTheme = (): ThemeContextType => {
 };
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    // Try to get the theme from localStorage
-    const storedTheme = localStorage.getItem("eduTheme");
-    return (storedTheme as Theme) || "department";
+  const [flavor, setFlavorState] = useState<ThemeFlavor>(() => {
+    const stored = localStorage.getItem("themeFlavor");
+    return (stored as ThemeFlavor) || "department";
   });
 
-  // Update localStorage when theme changes
-  useEffect(() => {
-    localStorage.setItem("eduTheme", theme);
-    // Apply theme class to document body
-    document.body.classList.remove("theme-department", "theme-classic", "theme-modern");
-    document.body.classList.add(`theme-${theme}`);
-    
-    // Log theme change for debugging
-    console.log(`Theme changed to: ${theme}`);
-  }, [theme]);
+  const [mode, setModeState] = useState<ThemeMode>(() => {
+    const stored = localStorage.getItem("themeMode");
+    return (stored as ThemeMode) || "dark";
+  });
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
+  useEffect(() => {
+    localStorage.setItem("themeFlavor", flavor);
+    localStorage.setItem("themeMode", mode);
+
+    // Apply mode
+    if (mode === "dark") {
+      document.documentElement.classList.add("dark");
+      document.body.classList.remove("theme-department", "theme-classic", "theme-modern");
+    } else {
+      document.documentElement.classList.remove("dark");
+      // Apply flavor only in light mode
+      document.body.classList.remove("theme-department", "theme-classic", "theme-modern");
+      document.body.classList.add(`theme-${flavor}`);
+    }
+  }, [flavor, mode]);
+
+  const setFlavor = (newFlavor: ThemeFlavor) => {
+    setFlavorState(newFlavor);
+  };
+
+  const toggleMode = () => {
+    setModeState(prev => prev === "light" ? "dark" : "light");
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext.Provider value={{ 
+      flavor, 
+      mode, 
+      setFlavor, 
+      toggleMode,
+      theme: mode,
+      toggleTheme: toggleMode
+    }}>
       {children}
     </ThemeContext.Provider>
   );

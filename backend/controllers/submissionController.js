@@ -3,6 +3,8 @@
 // --- 1. IMPORT DEPENDENCIES ---
 const Submission = require('../models/Submission');
 const User = require('../models/User');
+const Assignment = require('../models/Assignment');
+const Course = require('../models/Course');
 
 // --- 2. CONTROLLER FUNCTIONS ---
 
@@ -15,6 +17,14 @@ const getSubmissionById = async (req, res) => {
   try {
     const submission = await Submission.findById(req.params.id).populate('studentId', 'name email'); // Populate student details
     if (submission) {
+      // Check if user is the teacher of the course
+      const assignment = await Assignment.findById(submission.assignmentId);
+      const course = await Course.findById(assignment.courseId);
+
+      if (req.user.role !== 'admin' && course.teacher.toString() !== req.user._id.toString()) {
+        return res.status(403).json({ message: 'Not authorized to view submissions for this course' });
+      }
+
       res.json(submission);
     } else {
       res.status(404).json({ message: 'Submission not found' });
@@ -38,6 +48,14 @@ const gradeSubmission = async (req, res) => {
 
     if (!submission) {
       return res.status(404).json({ message: 'Submission not found' });
+    }
+
+    const assignment = await Assignment.findById(submission.assignmentId);
+    const course = await Course.findById(assignment.courseId);
+
+    // Check if user is the teacher of the course
+    if (req.user.role !== 'admin' && course.teacher.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to grade submissions for this course' });
     }
 
     // Update submission fields

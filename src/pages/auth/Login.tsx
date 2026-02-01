@@ -46,11 +46,15 @@ const Login = () => {
       if (success) {
         toast({ title: "Login successful", description: `Welcome back!` });
         navigate("/dashboard");
-      } else {
-        toast({ title: "Login failed", description: "Invalid email or password", variant: "destructive" });
       }
-    } catch (error) {
-      toast({ title: "Login error", description: "An unexpected error occurred.", variant: "destructive" });
+      // Note: AuthContext handles showing an alert/toast for specific failure reasons
+    } catch (error: any) {
+      console.error("Login submission error:", error);
+      toast({ 
+        title: "Login error", 
+        description: error.response?.data?.message || error.message || "An unexpected error occurred.", 
+        variant: "destructive" 
+      });
     } finally {
       setIsLoading(false);
     }

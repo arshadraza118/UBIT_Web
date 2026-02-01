@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { FileEdit, MoreHorizontal, Plus, Search, Trash, UserPlus, Loader2 } from "lucide-react";
 import api from "@/lib/api";
 import AddUserDialog from "../../components/admin/AddUserDialog";
+import EditUserDialog from "../../components/admin/EditUserDialog";
 import CreateCourseDialog from "../../components/admin/CreateCourseDialog";
 
 import { 
@@ -44,6 +45,8 @@ const AdminUsers = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   
   const fetchUsers = async () => {
     try {
@@ -203,7 +206,10 @@ const AdminUsers = () => {
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                  <DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => {
+                                    setSelectedUser(user);
+                                    setIsEditOpen(true);
+                                  }}>
                                     <FileEdit className="mr-2 h-4 w-4" />
                                     Edit
                                   </DropdownMenuItem>
@@ -228,6 +234,13 @@ const AdminUsers = () => {
             </TabsContent>
           ))}
         </Tabs>
+
+        <EditUserDialog 
+          user={selectedUser}
+          isOpen={isEditOpen}
+          onOpenChange={setIsEditOpen}
+          onUserUpdated={fetchUsers}
+        />
       </div>
     </Layout>
   );

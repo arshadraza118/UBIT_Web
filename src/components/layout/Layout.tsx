@@ -7,6 +7,7 @@ import CustomSidebar from './CustomSidebar';
 import { useRole } from '@/contexts/RoleContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
+import TechBackground from './TechBackground';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -37,7 +38,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="min-h-screen flex flex-col bg-background w-full">
+      <TechBackground />
+      <div className="min-h-screen flex flex-col w-full relative z-10">
         <Navbar />
         <div className="flex flex-1 w-full">
           <CustomSidebar />

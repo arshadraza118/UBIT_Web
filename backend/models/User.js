@@ -36,7 +36,21 @@ const UserSchema = new mongoose.Schema({
   },
   department: {
     type: String,
-    default: 'Computer Science'
+    default: 'UBIT'
+  },
+  program: {
+    type: String,
+    enum: ['Software Engineering', 'Computer Science', 'Artificial Intelligence', 'N/A'],
+    default: 'N/A'
+  },
+  shift: {
+    type: String,
+    enum: ['Morning', 'Evening', 'N/A'],
+    default: 'N/A'
+  },
+  section: {
+    type: String,
+    default: ''
   },
   address: {
     type: String,

@@ -19,29 +19,24 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [userName, setUserName] = useState<string | null>(null);
-  const [userAvatar, setUserAvatar] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return !!localStorage.getItem("token");
+  });
+  const [userEmail, setUserEmail] = useState<string | null>(localStorage.getItem("userEmail"));
+  const [userName, setUserName] = useState<string | null>(localStorage.getItem("userName"));
+  const [userAvatar, setUserAvatar] = useState<string | null>(localStorage.getItem("userAvatar"));
+  const [userId, setUserId] = useState<string | null>(localStorage.getItem("userId"));
+  
   const { setRole } = useRole();
   const navigate = useNavigate();
   
-  // Check for existing authentication on initial load
+  // Check for existing authentication on initial load to sync roles
   useEffect(() => {
     const token = localStorage.getItem("token");
     const storedEmail = localStorage.getItem("userEmail");
     const storedRole = localStorage.getItem("userRole");
-    const storedName = localStorage.getItem("userName");
-    const storedAvatar = localStorage.getItem("userAvatar");
-    const storedId = localStorage.getItem("userId");
     
     if (token && storedEmail && storedRole) {
-      setIsAuthenticated(true);
-      setUserEmail(storedEmail);
-      setUserName(storedName);
-      setUserAvatar(storedAvatar);
-      setUserId(storedId);
       setRole(storedRole as "student" | "teacher" | "admin");
     }
   }, [setRole]);
@@ -79,9 +74,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserId(_id);
       setRole(role as "student" | "teacher" | "admin");
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login failed:", error);
-      return false;
+      throw error;
     }
   };
   

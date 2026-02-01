@@ -16,6 +16,9 @@ const formSchema = z.object({
   title: z.string().min(3, { message: "Title must be at least 3 characters." }),
   description: z.string().min(10, { message: "Description must be at least 10 characters." }),
   teacher: z.string({ required_error: "Please select a teacher." }),
+  program: z.enum(['Software Engineering', 'Computer Science', 'Artificial Intelligence']),
+  shift: z.enum(['Morning', 'Evening']),
+  section: z.string().min(1, { message: "Section is required (e.g. A, B, C)." }),
 });
 
 interface CreateCourseDialogProps {
@@ -33,6 +36,9 @@ const CreateCourseDialog: React.FC<CreateCourseDialogProps> = ({ onCourseCreated
       title: "",
       description: "",
       teacher: "",
+      program: 'Computer Science',
+      shift: 'Morning',
+      section: 'A',
     },
   });
 
@@ -139,6 +145,60 @@ const CreateCourseDialog: React.FC<CreateCourseDialogProps> = ({ onCourseCreated
                       )}
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="program"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Program</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Software Engineering">SE</SelectItem>
+                        <SelectItem value="Computer Science">CS</SelectItem>
+                        <SelectItem value="Artificial Intelligence">AI</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="shift"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Shift</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Morning">Morning</SelectItem>
+                        <SelectItem value="Evening">Evening</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="section"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Section</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. A, B, C" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
