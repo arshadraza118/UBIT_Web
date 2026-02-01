@@ -1,73 +1,76 @@
-# Welcome to your Lovable project
+# UBIT Portal - UniGrade Gateway 🚀
 
-## Project info
+**UniGrade Gateway** is a next-generation academic management system designed specifically for the Umaer Basha Institute of Information Technology (UBIT). It provides a high-tech, "Terminal" inspired interface for students, faculty, and administrators to manage the entire academic lifecycle.
 
-**URL**: https://lovable.dev/projects/3f6a7d80-04c3-4841-843b-3fb1c2a08495
+---
 
-## How can I edit this code?
+## 🛠 Tech Stack
 
-There are several ways of editing your application.
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui.
+- **Backend:** Node.js, Express.js.
+- **Database:** MongoDB (via Mongoose).
+- **Animations:** Framer Motion (for that smooth, cyber-terminal feel).
+- **State/API:** Axios & TanStack Query.
+- **Security:** JWT Authentication & Role-Based Access Control (RBAC).
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/3f6a7d80-04c3-4841-843b-3fb1c2a08495) and start prompting.
+## ✨ Key Features
 
-Changes made via Lovable will be committed automatically to this repo.
+### 👤 User Roles
+- **Admin:** Full control over users (Create, Edit, Delete), course creation, and global settings.
+- **Teacher:** Manage assignments, grade submissions, and track class-wide progress for assigned courses only.
+- **Student:** View courses, submit assignments, track personal progress, and view academic results.
 
-**Use your preferred IDE**
+### 🔐 Security & Logic (Recent Improvements)
+- **Strict Grading Scoping:** Teachers can only see and grade assignments for courses they are explicitly assigned to.
+- **CORS & Network Optimization:** Fixed "Network Error" issues by synchronizing port `5000` and `127.0.0.1` binding.
+- **Instant Auth:** Resolved "Landing Page Flash" by initializing authentication state directly from LocalStorage.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### 🖥 Dashboard & UI
+- **Terminal Aesthetic:** High-contrast, tech-inspired UI with live status indicators (Systems, Network, Nodes, Kernel).
+- **Dynamic Progress:** Automatic calculation of course completion rates based on assignment submissions.
+- **AI Assistant:** Integrated chat interface for academic queries.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+---
 
-Follow these steps:
+## 🚀 Getting Started
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### Prerequisites
+- [Node.js](https://nodejs.org/) (v18+)
+- [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) account or local MongoDB.
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### 1. Setup Backend
+```bash
+cd backend
+# Create a .env file with your MONGO_URI and JWT_SECRET
+npm install
+npm start
+```
+*Note: The server runs on port 5000.*
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+### 2. Setup Frontend
+```bash
+# In the root directory
+npm install
 npm run dev
 ```
+*Note: The frontend runs on port 8080.*
 
-**Edit a file directly in GitHub**
+---
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 📂 Project Structure
 
-**Use GitHub Codespaces**
+- `/src/pages`: Individual page components (Dashboard, Results, AI Assistant, etc.).
+- `/src/contexts`: Authentication and Role management logic.
+- `/backend/controllers`: Secure business logic for handling data.
+- `/backend/models`: Database schemas for Users, Courses, Assignments, and Submissions.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+---
 
-## What technologies are used for this project?
+## 📝 License
+This project is for academic use at UBIT.
 
-This project is built with:
+---
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/3f6a7d80-04c3-4841-843b-3fb1c2a08495) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+**Developed for the UBIT Mainnet.**
