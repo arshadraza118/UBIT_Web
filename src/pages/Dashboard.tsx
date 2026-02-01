@@ -78,9 +78,13 @@ const Dashboard = () => {
       >
         <div className="flex justify-between items-end border-b border-primary/10 pb-4">
           <motion.div variants={item}>
-            <h1 className="text-5xl font-black tracking-tighter bg-gradient-to-r from-primary via-cyan-400 to-primary/40 bg-clip-text text-transparent glow-text uppercase">
+            <motion.h1 
+              animate={{ opacity: [1, 0.8, 1], textShadow: ["0 0 8px #0ea5e9", "0 0 20px #0ea5e9", "0 0 8px #0ea5e9"] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="text-5xl font-black tracking-tighter bg-gradient-to-r from-primary via-cyan-400 to-primary/40 bg-clip-text text-transparent glow-text uppercase"
+            >
               Terminal
-            </h1>
+            </motion.h1>
             <p className="text-[10px] font-bold text-primary/60 uppercase tracking-[0.3em]">
               {role === 'admin' ? 'System Administrator Root' : 
                role === 'teacher' ? 'Faculty Command Center' : 'Student Node Interface'}

@@ -9,10 +9,14 @@ import { ArrowLeft, FileText, Megaphone, Users, Loader2, Calendar } from "lucide
 import api from "@/lib/api";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useRole } from "@/contexts/RoleContext";
+import EnrollStudentsDialog from "@/components/admin/EnrollStudentsDialog";
+import EditCourseDialog from "@/components/admin/EditCourseDialog";
 
 const CourseDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { role } = useRole();
   const [course, setCourse] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -73,9 +77,22 @@ const CourseDetail = () => {
               <span className="font-mono uppercase opacity-50">{id?.substring(0,12)}</span>
             </div>
           </div>
-          <Badge className="px-4 py-1 bg-primary/20 text-primary border-primary/30 text-xs uppercase font-black tracking-widest shadow-glow">
-            Active Session
-          </Badge>
+          <div className="flex items-center gap-2">
+            {(role === 'admin' || role === 'teacher') && (
+              <div className="flex gap-2">
+                <EnrollStudentsDialog 
+                  courseId={course._id} 
+                  courseTitle={course.title} 
+                  currentStudents={course.students} 
+                  onEnrollmentUpdated={fetchCourseDetails} 
+                />
+                <EditCourseDialog course={course} onCourseUpdated={fetchCourseDetails} />
+              </div>
+            )}
+            <Badge className="px-4 py-1 bg-primary/20 text-primary border-primary/30 text-xs uppercase font-black tracking-widest shadow-glow">
+              Active Session
+            </Badge>
+          </div>
         </div>
 
         <Tabs defaultValue="overview" className="w-full">

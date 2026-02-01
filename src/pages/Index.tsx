@@ -19,14 +19,7 @@ const Index = () => {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/dashboard");
-    }
-  }, [isAuthenticated, navigate]);
-
   const container = {
-
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
@@ -54,9 +47,15 @@ const Index = () => {
           </div>
           <nav className="hidden md:flex items-center gap-8">
             {['Systems', 'Network', 'Nodes', 'Kernel'].map((nav) => (
-              <a key={nav} href="#" className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground hover:text-primary transition-colors">
-                {nav}
-              </a>
+              <div key={nav} className="group relative flex items-center gap-1.5 cursor-help">
+                <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground group-hover:text-primary transition-colors">
+                  {nav}
+                </span>
+                <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[8px] font-black text-green-500 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap tracking-widest">
+                  ONLINE
+                </span>
+              </div>
             ))}
             <Button asChild className="rounded-full shadow-lg shadow-primary/20 h-9 px-6 uppercase text-[10px] font-black tracking-widest">
               <Link to="/auth/login">Initialize session</Link>
@@ -117,8 +116,8 @@ const Index = () => {
                   Initialize Gateway <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </Button>
-              <Button variant="outline" size="lg" className="rounded-full h-14 px-10 text-xs font-black uppercase tracking-[0.2em] bg-white/5 border-primary/20 backdrop-blur-md hover:bg-primary/5">
-                Explore UBIT.AI
+              <Button asChild variant="outline" size="lg" className="rounded-full h-14 px-10 text-xs font-black uppercase tracking-[0.2em] bg-white/5 border-primary/20 backdrop-blur-md hover:bg-primary/5">
+                <Link to="/ai-assistant">Explore UBIT.AI</Link>
               </Button>
             </motion.div>
           </div>
